@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f5147" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Salary Tracker" />
+  <title>Daily Salary Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #0f5147;
+      --primary-dark: #0a3c34;
+      --primary-light: #166d5f;
+      --accent-green: #10b981;
+      --accent-green-bg: #ecfdf5;
+      --accent-red: #ef4444;
+      --accent-red-bg: #fef2f2;
+      --bg: #f3f6f5;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 18px;
+      --shadow: 0 4px 16px rgba(15, 81, 71, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--primary);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      opacity: 0.82;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 6px #34d399;
+    }
+
+    /* Main Content Container */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px calc(86px + env(safe-area-inset-bottom, 0px)) 14px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+    .view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Overall Summary Card */
+    .hero-card {
+      background: linear-gradient(145deg, #0f5147 0%, #0b4138 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 10px 24px rgba(15, 81, 71, 0.22);
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .hero-balance {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      font-size: 12px;
+      opacity: 0.78;
+      margin-bottom: 16px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hero-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hero-stat-label.credit { color: #6ee7b7; }
+    .hero-stat-label.debit { color: #fca5a5; }
+
+    .hero-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .hero-stat-count {
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    /* Standard Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15, 81, 71, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* Segmented Toggle */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f4;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .type-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .type-btn.active-credit {
+      background: #059669;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+    }
+
+    .type-btn.active-debit {
+      background: #dc2626;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
+    }
+
+    /* Form Inputs */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .input, select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #f9fafb;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .amount-wrap {
+      position: relative;
+    }
+    .amount-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .amount-wrap .input {
+      padding-left: 32px;
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:active {
+      background: #e5e7eb;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 81, 71, 0.22);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Day Summary Navigation */
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .date-nav button {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .date-nav input {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mini-stat {
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .mini-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    .mini-stat strong {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .text-green { color: #059669; }
+    .text-red { color: #dc2626; }
+    .text-primary { color: var(--primary); }
+
+    /* Lists */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+    }
+
+    .entry-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .entry-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .entry-dot.credit { background: var(--accent-green-bg); color: #059669; }
+    .entry-dot.debit { background: var(--accent-red-bg); color: #dc2626; }
+
+    .entry-info {
+      min-width: 0;
+    }
+    .entry-cat {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entry-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .entry-amt {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .entry-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .link-btn {
+      border: none;
+      background: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .link-btn.edit { color: var(--primary); }
+    .link-btn.del { color: #dc2626; }
+
+    /* Day Summary Rows */
+    .day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 12px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .day-row:hover, .day-row.selected {
+      border-color: var(--primary);
+      background: #eff7f5;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Filter Row */
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)) 6px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: #eaf4f2;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .install-banner {
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .install-banner h3 {
+      font-size: 14px;
+      color: #065f46;
+    }
+    .install-banner p {
+      font-size: 12px;
+      color: #047857;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">₹</div>
+      <div class="brand-text">
+        <h1>Daily Salary Tracker</h1>
+        <p>Daily Earnings, Expenses &amp; Summary</p>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <span class="status-dot"></span>
+      <span id="statusText">Saved</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <span class="hero-label">Overall Net Balance</span>
+          <span class="hero-badge" id="heroMeta">0 Active Days • 0 Entries</span>
+        </div>
+        <div class="hero-balance" id="heroBalance">₹0.00</div>
+        <div class="hero-sub">All-time Total Credits minus Total Debits</div>
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <div class="hero-stat-label credit">↑ TOTAL CREDITS</div>
+            <div class="hero-stat-val" id="heroCredits">₹0.00</div>
+            <div class="hero-stat-count" id="heroCreditCount">0 earnings</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label debit">↓ TOTAL DEBITS</div>
+            <div class="hero-stat-val" id="heroDebits">₹0.00</div>
+            <div class="hero-stat-count" id="heroDebitCount">0 expenses</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="formTitle">Add Daily Entry</div>
+        <div class="card-sub">Saved permanently on your device</div>
+
+        <div class="type-toggle">
+          <button type="button" class="type-btn active-credit" id="btnTypeCredit">+ Credit (+)</button>
+          <button type="button" class="type-btn" id="btnTypeDebit">− Debit (−)</button>
+        </div>
+
+        <form id="entryForm">
+          <input type="hidden" id="editId" value="" />
+          <div class="form-group">
+            <label for="entryDate">Date</label>
+            <input type="date" id="entryDate" class="input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="entryAmount">Amount (₹)</label>
+            <div class="amount-wrap">
+              <span class="amount-prefix">₹</span>
+              <input type="number" id="entryAmount" class="input" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="entryCategory">Category</label>
+            <select id="entryCategory"></select>
+          </div>
+
+          <div class="quick-chips" id="quickChips"></div>
+
+          <div class="form-group">
+            <label for="entryNote">Note (Optional)</label>
+            <input type="text" id="entryNote" class="input" placeholder="e.g., Today's salary, Tuition, Auto, Lunch" />
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">Save Entry</button>
+          <div class="btn-row" id="cancelEditRow" style="display:none;">
+            <button type="button" class="btn-secondary" style="width:100%;" id="cancelEditBtn">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Today's Quick Summary</div>
+        <div class="card-sub" id="todayLabel"></div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span>Credit</span>
+            <strong class="text-green" id="todayCredit">₹0.00</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Debit</span>
+            <strong class="text-red" id="todayDebit">₹0.00</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Net</span>
+            <strong class="text-primary" id="todayNet">₹0.00</strong>
+          </div>
+        </div>
+        <div class="entry-list" id="todayList"></div>
+      </div>
+    </section>
+
+    <!-- DAY SUMMARY VIEW -->
+    <section id="view-days" class="view">
+      <div class="card">
+        <div class="card-title">Selected Day Summary</div>
+        <div class="card-sub">Check earnings &amp; expenses for any date</div>
+        <div class="date-nav">
+          <button type="button" id="prevDayBtn" aria-label="Previous day">‹</button>
+          <input type="date" id="summaryDateInput" class="input" />
+          <button type="button" id="nextDayBtn" aria-label="Next day">›</button>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span>Day Credit</span>
+            <strong class="text-green" id="selDayCredit">₹0.00</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Day Debit</span>
+            <strong class="text-red" id="selDayDebit">₹0.00</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Day Net</span>
+            <strong class="text-primary" id="selDayNet">₹0.00</strong>
+          </div>
+        </div>
+        <div class="entry-list" id="selDayEntries"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All Days Summary</div>
+        <div class="card-sub">Tap any date to inspect its entries</div>
+        <div class="entry-list" id="allDaysList"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-title">Full Transaction Ledger</div>
+        <div class="card-sub">Search or filter all saved records</div>
+        <div class="filter-row">
+          <input type="text" id="searchInput" class="input" placeholder="Search category, note, date..." />
+          <select id="typeFilter" style="width:auto;">
+            <option value="all">All</option>
+            <option value="credit">Credits</option>
+            <option value="debit">Debits</option>
+          </select>
+        </div>
+        <div class="entry-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- BACKUP / APP VIEW -->
+    <section id="view-backup" class="view">
+      <div class="card">
+        <div class="card-title">Full-Screen App Mode</div>
+        <div class="card-sub">Use Daily Salary Tracker like a native Android app</div>
+
+        <div class="install-banner" id="installBanner" style="display:none;">
+          <h3>Ready to Install as Full-Screen App</h3>
+          <p>Tap below to add Daily Salary Tracker directly to your home screen with no browser bar.</p>
+          <button type="button" class="btn-primary" id="installAppBtn">Install App Now</button>
+        </div>
+
+        <div class="install-banner" id="installGuide">
+          <h3>How to Install Full-Screen</h3>
+          <p><strong>Android Chrome:</strong> Tap the <strong>⋮</strong> menu → <strong>Add to Home screen</strong> → <strong>Install</strong>.<br/>
+          <strong>iPhone Safari:</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Backup &amp; Export</div>
+        <div class="card-sub">Keep an extra copy of your salary records anytime</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="btn-primary" id="exportCsvBtn">Download Excel / CSV Report</button>
+          <button type="button" class="btn-secondary" id="exportJsonBtn">Save Backup File (.json)</button>
+          <label class="btn-secondary" style="cursor:pointer;">
+            Restore from Backup (.json)
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Storage Status</div>
+        <div class="card-sub" id="storageInfo">Checking persistent device storage...</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-view="home">
+      <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      Home
+    </button>
+    <button type="button" class="nav-btn" data-view="days">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Day Summary
+    </button>
+    <button type="button" class="nav-btn" data-view="history">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+      History
+    </button>
+    <button type="button" class="nav-btn" data-view="backup">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Backup/App
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- Dual Persistent Storage (IndexedDB + localStorage fallback) ---
+    const DB_NAME = 'DailySalaryTrackerDB';
+    const STORE_NAME = 'entries';
+    const LS_KEY = 'daily_salary_tracker_entries_v1';
+
+    let entries = [];
+    let currentType = 'credit';
+    let deferredPrompt = null;
+
+    const CATEGORIES = {
+      credit: ['Daily Salary', 'Tuition / Class', 'Bonus / Incentive', 'Freelance / Extra', 'Other Earning'],
+      debit: ['Food & Lunch', 'Travel / Auto', 'Groceries', 'Bills / Recharge', 'Shopping', 'Personal', 'Other Expense']
+    };
+
+    const QUICK_AMOUNTS = [100, 200, 500, 1000, 2000];
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function loadEntries() {
+      let loaded = [];
+      try {
+        const db = await openDB();
+        if (db) {
+          loaded = await new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+        }
+      } catch (_) {}
+
+      if (!loaded.length) {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (_) {}
+      }
+
+      entries = Array.isArray(loaded) ? loaded : [];
+      sortEntries();
+      renderAll();
+    }
+
+    async function persistEntries() {
+      sortEntries();
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(entries));
+      } catch (_) {}
+
+      try {
+        const db = await openDB();
+        if (db) {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          store.clear();
+          for (const item of entries) {
+            store.put(item);
+          }
+        }
+      } catch (_) {}
+    }
+
+    function sortEntries() {
+      entries.sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    // --- Formatting Helpers ---
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return (n < 0 ? '−₹' : '₹') + abs;
+    }
+
+    function formatDateNice(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // --- UI Setup ---
+    function setEntryType(type) {
+      currentType = type;
+      const cBtn = document.getElementById('btnTypeCredit');
+      const dBtn = document.getElementById('btnTypeDebit');
+      cBtn.className = 'type-btn' + (type === 'credit' ? ' active-credit' : '');
+      dBtn.className = 'type-btn' + (type === 'debit' ? ' active-debit' : '');
+
+      const sel = document.getElementById('entryCategory');
+      const prevVal = sel.value;
+      sel.innerHTML = CATEGORIES[type].map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (CATEGORIES[type].includes(prevVal)) sel.value = prevVal;
+    }
+
+    function renderQuickChips() {
+      const container = document.getElementById('quickChips');
+      container.innerHTML = QUICK_AMOUNTS.map(
+        (amt) => `<button type="button" class="chip" data-amt="${amt}">+₹${amt}</button>`
+      ).join('');
+      container.querySelectorAll('.chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('entryAmount');
+          const cur = parseFloat(inp.value) || 0;
+          inp.value = (cur + Number(btn.dataset.amt)).toFixed(2);
+        });
+      });
+    }
+
+    function buildEntryHTML(item) {
+      const isCredit = item.type === 'credit';
+      return `
+        <div class="entry-item">
+          <div class="entry-left">
+            <div class="entry-dot ${isCredit ? 'credit' : 'debit'}">${isCredit ? '+' : '−'}</div>
+            <div class="entry-info">
+              <div class="entry-cat">${escapeHtml(item.category)}</div>
+              <div class="entry-meta">${formatDateNice(item.date)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</div>
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amt ${isCredit ? 'text-green' : 'text-red'}">${isCredit ? '+' : '−'}${formatINR(item.amount)}</div>
+            <div class="entry-actions">
+              <button type="button" class="link-btn edit" onclick="startEdit('${item.id}')">Edit</button>
+              <button type="button" class="link-btn del" onclick="deleteEntry('${item.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      // Overall stats
+      let totalCredit = 0, totalDebit = 0, creditCount = 0, debitCount = 0;
+      const dayMap = {};
+
+      for (const e of entries) {
+        const amt = Number(e.amount) || 0;
+        if (!dayMap[e.date]) dayMap[e.date] = { date: e.date, credit: 0, debit: 0, count: 0 };
+        dayMap[e.date].count++;
+        if (e.type === 'credit') {
+          totalCredit += amt;
+          creditCount++;
+          dayMap[e.date].credit += amt;
+        } else {
+          totalDebit += amt;
+          debitCount++;
+          dayMap[e.date].debit += amt;
+        }
+      }
+
+      const activeDays = Object.keys(dayMap).length;
+      const net = totalCredit - totalDebit;
+
+      document.getElementById('heroBalance').textContent = formatINR(net);
+      document.getElementById('heroMeta').textContent = `${activeDays} Active ${activeDays === 1 ? 'Day' : 'Days'} • ${entries.length} ${entries.length === 1 ? 'Entry' : 'Entries'}`;
+      document.getElementById('heroCredits').textContent = formatINR(totalCredit);
+      document.getElementById('heroDebits').textContent = formatINR(totalDebit);
+      document.getElementById('heroCreditCount').textContent = `${creditCount} ${creditCount === 1 ? 'earning' : 'earnings'}`;
+      document.getElementById('heroDebitCount').textContent = `${debitCount} ${debitCount === 1 ? 'expense' : 'expenses'}`;
+
+      // Today's Quick Summary
+      const tISO = todayISO();
+      document.getElementById('todayLabel').textContent = formatDateNice(tISO);
+      const tData = dayMap[tISO] || { credit: 0, debit: 0 };
+      document.getElementById('todayCredit').textContent = formatINR(tData.credit);
+      document.getElementById('todayDebit').textContent = formatINR(tData.debit);
+      document.getElementById('todayNet').textContent = formatINR(tData.credit - tData.debit);
+
+      const todayEntries = entries.filter((e) => e.date === tISO);
+      document.getElementById('todayList').innerHTML = todayEntries.length
+        ? todayEntries.map(buildEntryHTML).join('')
+        : '<div class="empty-state">No entries added for today yet.</div>';
+
+      // Selected Day Summary
+      const selDate = document.getElementById('summaryDateInput').value || tISO;
+      const sData = dayMap[selDate] || { credit: 0, debit: 0 };
+      document.getElementById('selDayCredit').textContent = formatINR(sData.credit);
+      document.getElementById('selDayDebit').textContent = formatINR(sData.debit);
+      document.getElementById('selDayNet').textContent = formatINR(sData.credit - sData.debit);
+
+      const selEntries = entries.filter((e) => e.date === selDate);
+      document.getElementById('selDayEntries').innerHTML = selEntries.length
+        ? selEntries.map(buildEntryHTML).join('')
+        : `<div class="empty-state">No records for ${formatDateNice(selDate)}.</div>`;
+
+      // All Days List
+      const sortedDays = Object.values(dayMap).sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('allDaysList').innerHTML = sortedDays.length
+        ? sortedDays.map((d) => {
+            const dNet = d.credit - d.debit;
+            const isSel = d.date === selDate;
+            return `
+              <div class="day-row ${isSel ? 'selected' : ''}" onclick="selectSummaryDate('${d.date}')">
+                <div>
+                  <div style="font-size:14px; font-weight:700;">${formatDateNice(d.date)}</div>
+                  <div style="font-size:12px; color:var(--muted);">${d.count} ${d.count === 1 ? 'entry' : 'entries'} • +${formatINR(d.credit)} / −${formatINR(d.debit)}</div>
+                </div>
+                <div style="font-size:15px; font-weight:800;" class="${dNet >= 0 ? 'text-green' : 'text-red'}">${formatINR(dNet)}</div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="empty-state">Add your first daily entry to see day-by-day summaries.</div>';
+
+      // History View
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const tf = document.getElementById('typeFilter').value;
+      const filtered = entries.filter((e) => {
+        if (tf !== 'all' && e.type !== tf) return false;
+        if (!q) return true;
+        return (
+          (e.category || '').toLowerCase().includes(q) ||
+          (e.note || '').toLowerCase().includes(q) ||
+          (e.date || '').includes(q)
+        );
+      });
+
+      document.getElementById('historyList').innerHTML = filtered.length
+        ? filtered.map(buildEntryHTML).join('')
+        : '<div class="empty-state">No matching transactions found.</div>';
+    }
+
+    // --- CRUD Actions ---
+    window.startEdit = function(id) {
+      const item = entries.find((e) => e.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      setEntryType(item.type);
+      document.getElementById('entryDate').value = item.date;
+      document.getElementById('entryAmount').value = item.amount;
+      document.getElementById('entryCategory').value = item.category;
+      document.getElementById('entryNote').value = item.note || '';
+      document.getElementById('formTitle').textContent = 'Edit Entry';
+      document.getElementById('submitBtn').textContent = 'Update Entry';
+      document.getElementById('cancelEditRow').style.display = 'flex';
+      switchView('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function resetForm() {
+      document.getElementById('editId').value = '';
+      document.getElementById('entryAmount').value = '';
+      document.getElementById('entryNote').value = '';
+      document.getElementById('entryDate').value = todayISO();
+      document.getElementById('formTitle').textContent = 'Add Daily Entry';
+      document.getElementById('submitBtn').textContent = 'Save Entry';
+      document.getElementById('cancelEditRow').style.display = 'none';
+    }
+
+    window.deleteEntry = async function(id) {
+      if (!confirm('Delete this entry?')) return;
+      entries = entries.filter((e) => e.id !== id);
+      await persistEntries();
+      renderAll();
+      showToast('Entry deleted');
+    };
+
+    window.selectSummaryDate = function(iso) {
+      document.getElementById('summaryDateInput').value = iso;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // --- Navigation ---
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.view === viewName);
+      });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // --- Event Listeners ---
+    document.getElementById('btnTypeCredit').addEventListener('click', () => setEntryType('credit'));
+    document.getElementById('btnTypeDebit').addEventListener('click', () => setEntryType('debit'));
+    document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const date = document.getElementById('entryDate').value;
+      const amount = parseFloat(document.getElementById('entryAmount').value);
+      const category = document.getElementById('entryCategory').value;
+      const note = document.getElementById('entryNote').value.trim();
+
+      if (!date || isNaN(amount) || amount <= 0) {
+        showToast('Please enter a valid date and amount');
+        return;
+      }
+
+      if (editId) {
+        const idx = entries.findIndex((x) => x.id === editId);
+        if (idx !== -1) {
+          entries[idx] = { ...entries[idx], type: currentType, date, amount, category, note };
+        }
+        showToast('Entry updated');
+      } else {
+        entries.push({
+          id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          type: currentType,
+          date,
+          amount,
+          category,
+          note,
+          createdAt: Date.now()
+        });
+        showToast('Entry saved permanently');
+      }
+
+      await persistEntries();
+      resetForm();
+      renderAll();
+    });
+
+    // Day Summary Navigation
+    function shiftSummaryDate(delta) {
+      const inp = document.getElementById('summaryDateInput');
+      const [y, m, d] = (inp.value || todayISO()).split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      inp.value = `${ny}-${nm}-${nd}`;
+      renderAll();
+    }
+
+    document.getElementById('prevDayBtn').addEventListener('click', () => shiftSummaryDate(-1));
+    document.getElementById('nextDayBtn').addEventListener('click', () => shiftSummaryDate(1));
+    document.getElementById('summaryDateInput').addEventListener('change', renderAll);
+    document.getElementById('searchInput').addEventListener('input', renderHistory);
+    document.getElementById('typeFilter').addEventListener('change', renderHistory);
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!entries.length) return showToast('No entries to export');
+      const header = ['Date', 'Type', 'Category', 'Amount (INR)', 'Note'];
+      const rows = entries.map((e) => [
+        e.date,
+        e.type.toUpperCase(),
+        '"' + (e.category || '').replace(/"/g, '""') + '"',
+        e.amount,
+        '"' + (e.note || '').replace(/"/g, '""') + '"'
+      ]);
+      const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      downloadFile(csv, `daily-salary-report-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV downloaded');
+    });
+
+    // Export JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({ app: 'DailySalaryTracker', exportedAt: new Date().toISOString(), entries }, null, 2);
+      downloadFile(payload, `daily-salary-backup-${todayISO()}.json`, 'application/json');
+      showToast('Backup saved');
+    });
+
+    // Restore JSON
+    document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+        if (!Array.isArray(incoming)) throw new Error('Invalid format');
+        const map = new Map(entries.map((item) => [item.id, item]));
+        for (const item of incoming) {
+          if (item && item.date && item.amount && item.type) {
+            const id = item.id || ('imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+            map.set(id, { ...item, id });
+          }
+        }
+        entries = Array.from(map.values());
+        await persistEntries();
+        renderAll();
+        showToast(`Restored ${incoming.length} records`);
+      } catch (_) {
+        showToast('Invalid backup file');
+      }
+      e.target.value = '';
+    });
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // --- PWA Service Worker & Install Prompt ---
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'flex';
+    });
+
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installBanner').style.display = 'none';
+        showToast('Installing app...');
+      }
+      deferredPrompt = null;
+    });
+
+    // Request persistent storage so Android never evicts IndexedDB
+    async function checkStoragePersistence() {
+      const el = document.getElementById('storageInfo');
+      if (navigator.storage && navigator.storage.persist) {
+        const persisted = await navigator.storage.persist();
+        el.textContent = persisted
+          ? 'Persistent storage is active. Your daily salary records stay permanently saved on this device.'
+          : 'Local device storage is active. Export a JSON backup occasionally for extra safety.';
+      } else {
+        el.textContent = 'Local device storage is active.';
+      }
+    }
+
+    // --- Init ---
+    document.getElementById('entryDate').value = todayISO();
+    document.getElementById('summaryDateInput').value = todayISO();
+    setEntryType('credit');
+    renderQuickChips();
+    checkStoragePersistence();
+    loadEntries();
+  </script>
+</body>
+</html>
